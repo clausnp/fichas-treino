@@ -105,25 +105,6 @@ details ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;
 .hrow ul{margin:0 0 8px!important;font-size:13px!important;gap:2px!important}
 .hd{color:var(--muted);font-variant-numeric:tabular-nums}.hs{color:var(--muted);font-size:13px}
 #histbox{padding-bottom:12px}
-.fbar{display:flex;gap:8px;margin-bottom:8px}
-.fbar .btn{display:block;text-align:center}
-.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:14px}
-.fth{appearance:none;position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:3px solid transparent;padding:0;background:var(--bg);cursor:pointer}
-.fth img{width:100%;height:100%;object-fit:cover;display:block}
-.fth span{position:absolute;inset:auto 0 0;background:rgba(0,0,0,.55);color:#fff;font:600 11.5px var(--body);padding:3px 4px;text-align:center}
-.fth.sel{border-color:var(--accent)}
-dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:14px;padding:12px;background:var(--surface);color:var(--fg)}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-dialog img{width:100%;border-radius:10px;display:block;max-height:65vh;object-fit:contain;background:var(--bg)}
-dialog .ftit{font-family:var(--display);font-weight:700;font-size:20px;text-transform:uppercase;margin:0 0 8px}
-dialog .fcampos{display:flex;gap:8px;margin-top:10px}
-dialog .fcampos label{flex:1;font-size:12.5px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-dialog .fcampos input{font:600 16px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%}
-dialog .actions{margin-top:10px}
-.fcmp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.fcmp div{font-size:13px;text-align:center;margin-top:4px}
-.fcmp img{max-height:55vh}
-.btn.perigo{color:var(--g-peito)}
 @media (prefers-reduced-motion:no-preference){.set,.tab{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -153,17 +134,7 @@ dialog .actions{margin-top:10px}
     <summary>Histórico</summary>
     <div id="histbox"></div>
   </details>
-  <details id="fotosbox">
-    <summary>Fotos de evolução</summary>
-    <div class="fbar">
-      <label class="btn primary">Adicionar foto<input type="file" accept="image/*" id="fotoinput" hidden></label>
-      <button class="btn" id="comparar" hidden>Comparar 2</button>
-    </div>
-    <div class="hsub" id="fotodica">As fotos ficam só neste celular, não vão para a internet. Tire sempre no mesmo lugar, luz e pose.</div>
-    <div class="fgrid" id="fotos"></div>
-  </details>
 </div>
-<dialog id="fdlg"></dialog>
 
 <script>
 const G={
@@ -372,72 +343,6 @@ document.addEventListener("click",ev=>{
   }
 });
 render();
-
-// Fotos de evolução: IndexedDB só no aparelho (repositório público, foto não pode ir para o GitHub)
-const fotosDB=new Promise((ok,err)=>{const r=indexedDB.open("ficha.fotos",1);
-  r.onupgradeneeded=()=>r.result.createObjectStore("fotos",{keyPath:"id",autoIncrement:true});
-  r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)});
-const fotoTx=(modo,fn)=>fotosDB.then(db=>new Promise((ok,err)=>{const t=db.transaction("fotos",modo),r=fn(t.objectStore("fotos"));
-  t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>err(t.error)}));
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-const DICA_FOTO="As fotos ficam só neste celular, não vão para a internet. Tire sempre no mesmo lugar, luz e pose.";
-let fotos=[],fotoUrls={},comparando=false,selFotos=[];
-const fdlg=document.getElementById("fdlg");
-const isoDe=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const urlFoto=f=>fotoUrls[f.id]||(fotoUrls[f.id]=URL.createObjectURL(f.blob));
-const legenda=f=>dt(f.data)+(f.peso?" · "+esc(f.peso)+" kg":"");
-function reduzir(file){return new Promise((ok,err)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
-    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):err(new Error("falha ao converter")),"image/jpeg",.82)};
-  img.onerror=()=>{URL.revokeObjectURL(u);err(new Error("imagem inválida"))};img.src=u})}
-async function carregarFotos(){
-  try{fotos=await fotoTx("readonly",st=>st.getAll())}catch(e){fotos=[]}
-  fotos.sort((a,b)=>b.data.localeCompare(a.data)||b.id-a.id);
-  document.getElementById("fotos").innerHTML=fotos.map(f=>`<button class="fth${selFotos.includes(f.id)?" sel":""}" data-foto="${f.id}"><img src="${urlFoto(f)}" alt="Foto de ${dt(f.data)}" loading="lazy"><span>${legenda(f)}</span></button>`).join("");
-  document.getElementById("comparar").hidden=fotos.length<2;
-}
-function abrirDlg(html){fdlg.onclose=null;fdlg.innerHTML=html;fdlg.showModal()}
-function modoComparar(liga){comparando=liga;selFotos=[];const b=document.getElementById("comparar");
-  b.textContent=liga?"Cancelar":"Comparar 2";b.classList.toggle("primary",liga);
-  document.getElementById("fotodica").textContent=liga?"Toque em 2 fotos para ver lado a lado.":DICA_FOTO;carregarFotos()}
-document.getElementById("fotoinput").addEventListener("change",async ev=>{
-  const file=ev.target.files[0];ev.target.value="";if(!file)return;
-  let blob;try{blob=await reduzir(file)}catch(e){alert("Não consegui abrir essa imagem.");return}
-  const prev=URL.createObjectURL(blob);
-  abrirDlg(`<p class="ftit">Nova foto</p><img src="${prev}" alt="">
-    <div class="fcampos"><label>Data<input type="date" id="fdata" value="${isoDe(new Date(file.lastModified||Date.now()))}" max="${hoje()}"></label>
-    <label>Peso (opcional)<input type="text" inputmode="decimal" maxlength="8" id="fpeso" placeholder="kg"></label></div>
-    <div class="actions"><button class="btn" data-fechar>Cancelar</button><button class="btn primary" id="fsalvar">Salvar</button></div>`);
-  fdlg.onclose=()=>URL.revokeObjectURL(prev);
-  document.getElementById("fsalvar").onclick=async()=>{
-    const data=document.getElementById("fdata").value||hoje(),peso=document.getElementById("fpeso").value.trim();
-    try{await fotoTx("readwrite",st=>st.add({data,peso,blob,criado:Date.now()}))}catch(e){alert("Não consegui salvar (memória do celular cheia?).");return}
-    fdlg.close();document.getElementById("fotosbox").open=true;carregarFotos();
-  };
-});
-const semanasEntre=(a,b)=>Math.round(Math.abs(new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5/7);
-document.addEventListener("click",async ev=>{
-  if(ev.target.closest("[data-fechar]")){fdlg.close();return}
-  if(ev.target.id==="comparar"){modoComparar(!comparando);return}
-  const th=ev.target.closest("[data-foto]");if(!th)return;
-  const f=fotos.find(x=>x.id===+th.dataset.foto);if(!f)return;
-  if(comparando){
-    selFotos=selFotos.includes(f.id)?selFotos.filter(i=>i!==f.id):[...selFotos,f.id];
-    if(selFotos.length<2){carregarFotos();return}
-    const [a,b]=selFotos.map(i=>fotos.find(x=>x.id===i)).sort((x,y)=>x.data.localeCompare(y.data));
-    modoComparar(false);
-    const sem=semanasEntre(a.data,b.data);
-    abrirDlg(`<p class="ftit">${sem} semana${sem===1?"":"s"} de diferença</p><div class="fcmp">${[a,b].map(x=>`<figure style="margin:0"><img src="${urlFoto(x)}" alt=""><div>${legenda(x)}</div></figure>`).join("")}</div>
-      <div class="actions"><button class="btn" data-fechar>Fechar</button></div>`);
-    return}
-  abrirDlg(`<p class="ftit">${legenda(f)}</p><img src="${urlFoto(f)}" alt="">
-    <div class="actions"><button class="btn perigo" id="fexcluir">Excluir</button><button class="btn primary" data-fechar>Fechar</button></div>`);
-  document.getElementById("fexcluir").onclick=async()=>{
-    if(!confirm("Excluir esta foto do celular?"))return;
-    await fotoTx("readwrite",st=>st.delete(f.id));URL.revokeObjectURL(fotoUrls[f.id]);delete fotoUrls[f.id];fdlg.close();carregarFotos()};
-});
-carregarFotos();
 </script>
 </body>
 </html>

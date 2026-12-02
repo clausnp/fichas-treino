@@ -25,7 +25,6 @@ Fichas de treino (Claus e Ana) para abrir no celular durante o treino. Páginas 
   - Ficha em uso: constante `FICHA` (`versao`, `inicio`, `trocaSem` = janela de troca em semanas, hoje 8 a 12). Mostra a semana atual, quantos treinos foram feitos nesta ficha e quando trocar; passou da 8ª semana, o aviso fica laranja.
   - Fichas anteriores: array `ANTERIORES` (`versao`, `inicio`, `fim`, `resumo`). A lista completa de exercícios de cada ficha antiga fica na seção "Histórico de fichas" deste README.
   - Treinos concluídos: cada "Concluir treino" grava `{d: data, t: treino, f: versão da ficha, s: séries feitas, tot: total, c: cargas do dia}` em `ficha.historico` / `ana.historico` (`localStorage`). Mostra os últimos 40, tocando abre as cargas daquele dia.
-- **Fotos de evolução** (bloco no fim da ficha): "Adicionar foto" abre câmera ou galeria; a data já vem da data do arquivo (dá para trocar) e o peso é opcional. A foto é reduzida para no máximo 1280 px em JPEG (~200 KB) e guardada no **IndexedDB do celular** (banco `ficha.fotos` / `ana.fotos`). Tocar abre grande (com Excluir); "Comparar 2" mostra duas lado a lado com as semanas de diferença. O app pede armazenamento persistente (`navigator.storage.persist`) para o navegador não apagar sozinho.
 - Os treinos ficam no objeto `T` dentro do `<script>` de cada ficha. Para mudar a ficha, editar ali.
 
 ## 3. Rotas/permissões
@@ -46,9 +45,7 @@ Abrir os arquivos no navegador do PC (modo celular do DevTools) e conferir abas,
 
 ## 8. Gotchas
 - **Não mandar o .html pelo WhatsApp**: o visualizador interno do WhatsApp não abre links externos (YouTube não funciona) nem deixa passar para o navegador. Mandar sempre o **link**.
-- Repositório público (Pages grátis exige): não colocar dados pessoais sensíveis aqui. **Fotos nunca no repositório**: senha na página não protege nada, porque os arquivos do repo e do Pages ficam abertos a qualquer um pelo endereço direto. Por isso as fotos ficam só no celular.
-- Fotos, histórico de treinos e cargas somem se limpar os dados do site ou trocar de navegador/celular. As fotos originais continuam na galeria.
-- IndexedDB não funciona abrindo o arquivo direto (`file://`) no teste do PC: testar por um servidor local (`python -m http.server`).
+- Repositório público (Pages grátis exige): não colocar dados pessoais sensíveis aqui.
 - Trocar de navegador ou limpar dados do site apaga marcações, cargas e o histórico de treinos concluídos (a ficha e o histórico de fichas, que estão no código, não).
 
 ## 9. Configuração
@@ -64,7 +61,7 @@ Não há `.env`.
   - Cadeira adutora no C em vez de repetir a abdutora do A.
   - Rosca inclinada (bíceps alongado) no lugar da alternada; regra de progressão no topo da ficha (1-2 reps sobrando, bateu o topo das reps → sobe carga).
 
-- Fotos de evolução só no celular (IndexedDB), não no GitHub: privacidade.
+- Fotos de evolução: feitas e retiradas em 02/12/2026. Não ficam no GitHub (repositório público; senha na página não protege os arquivos). Ideia para o futuro: publicar num domínio próprio com login de verdade.
 - Histórico de treinos no próprio celular (sem servidor): o projeto é estático e público, e cada um usa a sua ficha no seu celular.
 - Troca de ficha a cada 8 a 12 semanas: tempo para progredir carga nos mesmos exercícios antes de variar.
 
@@ -97,7 +94,6 @@ Não há `.env`.
   - **D · Superior · costas e abdômen**: Puxada triângulo 3×10-12; Supino máquina 3×10-12; Serrote 3×10-12; Crucifixo inverso 3×12-15; Tríceps francês na corda 3×10-12; Prancha 3×30-40s; Abdominal remador 3×12-15
 
 ## Histórico de ajustes nas fichas
-- 02/12/2026, app: fotos de evolução com data e peso, guardadas só no celular, com comparação de duas fotos.
 - 24/11/2026, app: botão do YouTube abre direto o app (intent no Android, youtube:// no iPhone) e a ficha fica aberta; tocar na última série marca todas; bloco "Histórico" (ficha em uso, troca prevista, fichas anteriores, treinos concluídos com cargas).
 - 19/11/2026, Claus (revisão leve): C troca crucifixo inverso por elevação lateral no cabo (ombro lateral só tinha 3 séries/semana; posterior de ombro já trabalha nas remadas e puxadas); D troca flexor deitado (repetia a mesa flexora do B) por cadeira flexora sentada; regra de progressão no topo.
 - 19/11/2026, Ana: pernas (A e C) refeitas — veja "Decisões".
